@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useElementBounding, useWindowSize } from '@vueuse/core';
-import { picoSearch } from '@scmmishra/pico-search';
+import { picoSearch } from '@chatwoot/pico-search';
 import { DROPDOWN_SEARCH_THRESHOLD } from '../helper/filterHelper';
 import DropdownContainer from 'next/dropdown-menu/base/DropdownContainer.vue';
 import DropdownSection from 'next/dropdown-menu/base/DropdownSection.vue';
@@ -86,6 +86,7 @@ const dropdownPosition = computed(() => {
 });
 
 const updateSelected = newValue => {
+  triggerRef.value?.$el?.focus();
   selected.value = newValue;
 };
 
@@ -97,14 +98,19 @@ const toggleDropdown = toggle => {
 
 <template>
   <DropdownContainer>
-    <template #trigger="{ toggle }">
-      <slot name="trigger" :toggle="() => toggleDropdown(toggle)">
+    <template #trigger="{ toggle, isOpen }">
+      <slot
+        name="trigger"
+        :is-open="isOpen"
+        :toggle="() => toggleDropdown(toggle)"
+      >
         <Button
           ref="triggerRef"
           type="button"
           sm
           slate
           :variant
+          :aria-expanded="isOpen"
           :icon="iconToRender"
           :trailing-icon="selectedOption.icon ? false : true"
           :label="label || (hideLabel ? null : selectedOption.label)"
@@ -139,7 +145,8 @@ const toggleDropdown = toggle => {
             v-else
             :label="option.label"
             :icon="option.icon"
-            @click="updateSelected(option.value)"
+            type="button"
+            :click="() => updateSelected(option.value)"
           />
         </template>
         <DropdownItem v-if="!searchResults.length" disabled>
