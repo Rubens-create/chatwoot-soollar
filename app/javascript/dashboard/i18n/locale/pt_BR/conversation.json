@@ -415,6 +415,8 @@
       "TRANSLATE": "Traduzir",
       "COPY_PERMALINK": "Copiar link para a mensagem",
       "LINK_COPIED": "URL da mensagem copiada para a área de transferência",
+      "COPY_ATTACHMENT_LINK": "Copiar link do anexo",
+      "ATTACHMENT_LINK_COPIED": "Link do anexo copiado para a área de transferência",
       "DELETE_CONFIRMATION": {
         "TITLE": "Você tem certeza que deseja excluir esta mensagem?",
         "MESSAGE": "Você não pode desfazer essa ação",

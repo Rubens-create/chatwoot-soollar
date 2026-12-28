@@ -415,12 +415,16 @@ const payloadForContextMenu = computed(() => {
     content_attributes: props.contentAttributes,
     content: displayedContent.value,
     conversation_id: props.conversationId,
+    attachments: props.attachments,
   };
 });
 
 const contextMenuEnabledOptions = computed(() => {
   const hasText = !!props.content;
   const hasAttachments = !!(props.attachments && props.attachments.length > 0);
+  const hasAttachmentUrl = !!(
+    props.attachments?.[0]?.dataUrl || props.attachments?.[0]?.data_url
+  );
 
   const isOutgoing = props.messageType === MESSAGE_TYPES.OUTGOING;
   const isFailedOrProcessing =
@@ -435,6 +439,8 @@ const contextMenuEnabledOptions = computed(() => {
       !isMessageDeleted.value,
     cannedResponse: isOutgoing && hasText && !isMessageDeleted.value,
     copyLink: !isFailedOrProcessing,
+    copyAttachmentLink:
+      hasAttachments && hasAttachmentUrl && !isFailedOrProcessing,
     translate:
       !isFailedOrProcessing &&
       !isMessageDeleted.value &&

@@ -84,6 +84,10 @@ export default {
         this.message.content_attributes ?? this.message.contentAttributes
       );
     },
+    attachmentUrl() {
+      const attachment = this.message.attachments?.[0];
+      return attachment?.dataUrl || attachment?.data_url || '';
+    },
   },
   methods: {
     async copyLinkToMessage() {
@@ -99,6 +103,12 @@ export default {
         `${fullConversationURL}?messageId=${this.messageId}`
       );
       useAlert(this.$t('CONVERSATION.CONTEXT_MENU.LINK_COPIED'));
+      this.handleClose();
+    },
+    async copyAttachmentLink() {
+      if (!this.attachmentUrl) return;
+      await copyTextToClipboard(this.attachmentUrl);
+      useAlert(this.$t('CONVERSATION.CONTEXT_MENU.ATTACHMENT_LINK_COPIED'));
       this.handleClose();
     },
     async handleCopy() {
@@ -252,6 +262,15 @@ export default {
           }"
           variant="icon"
           @click.stop="copyLinkToMessage"
+        />
+        <MenuItem
+          v-if="enabledOptions['copyAttachmentLink']"
+          :option="{
+            icon: 'copy',
+            label: $t('CONVERSATION.CONTEXT_MENU.COPY_ATTACHMENT_LINK'),
+          }"
+          variant="icon"
+          @click.stop="copyAttachmentLink"
         />
         <MenuItem
           v-if="enabledOptions['cannedResponse']"
