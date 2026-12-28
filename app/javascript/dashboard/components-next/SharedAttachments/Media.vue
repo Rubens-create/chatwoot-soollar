@@ -9,6 +9,7 @@ import {
 } from 'shared/helpers/timeHelper';
 import { useExactTimestamp } from 'shared/composables/useExactTimestamp';
 import { downloadFile } from '@chatwoot/utils';
+import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import {
   ATTACHMENT_TYPES,
   MEDIA_TYPES,
@@ -16,6 +17,8 @@ import {
 
 import Icon from 'next/icon/Icon.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import ContextMenu from 'dashboard/components/ui/ContextMenu.vue';
+import MenuItem from 'dashboard/components/widgets/conversation/contextMenu/menuItem.vue';
 
 const props = defineProps({
   attachments: { type: Array, default: () => [] },
@@ -40,6 +43,12 @@ const failedThumbs = ref(new Set());
 const failedPreviews = ref(new Set());
 const durations = ref({});
 const downloadingId = ref(null);
+const contextMenu = ref({
+  isOpen: false,
+  x: null,
+  y: null,
+  attachment: null,
+});
 
 const isPeekable = computed(() => props.peekLimit > 0);
 
@@ -150,6 +159,35 @@ const onDownloadFile = async attachment => {
     downloadingId.value = null;
   }
 };
+
+const closeContextMenu = () => {
+  contextMenu.value = { isOpen: false, x: null, y: null, attachment: null };
+};
+
+const openContextMenu = (event, attachment, index) => {
+  if (isOverflowTile(index) || !attachment?.data_url) return;
+  event.preventDefault();
+  contextMenu.value = {
+    isOpen: true,
+    x: event.pageX || event.clientX,
+    y: event.pageY || event.clientY,
+    attachment,
+  };
+};
+
+const copyAttachmentLink = async () => {
+  const url = contextMenu.value.attachment?.data_url;
+  if (!url) return;
+  await copyTextToClipboard(url);
+  useAlert(t('CONVERSATION.CONTEXT_MENU.ATTACHMENT_LINK_COPIED'));
+  closeContextMenu();
+};
+
+const downloadFromContextMenu = () => {
+  const attachment = contextMenu.value.attachment;
+  closeContextMenu();
+  if (attachment) onDownloadFile(attachment);
+};
 </script>
 
 <template>
@@ -188,6 +226,7 @@ const onDownloadFile = async attachment => {
         tabindex="0"
         class="relative w-full overflow-hidden transition-all duration-200 rounded-lg cursor-pointer aspect-square bg-n-slate-3 shadow-sm hover:shadow-md hover:-translate-y-px group focus:outline-none focus-visible:ring-2 focus-visible:ring-n-blue-9"
         @click="onTileActivate(attachment, index)"
+        @contextmenu="openContextMenu($event, attachment, index)"
         @keydown.enter="onTileActivate(attachment, index)"
         @keydown.space.prevent="onTileActivate(attachment, index)"
       >
@@ -307,6 +346,31 @@ const onDownloadFile = async attachment => {
         </div>
       </div>
     </div>
+    <ContextMenu
+      v-if="contextMenu.isOpen"
+      :x="contextMenu.x"
+      :y="contextMenu.y"
+      @close="closeContextMenu"
+    >
+      <div class="p-1 bg-n-background shadow-xl rounded-md">
+        <MenuItem
+          :option="{
+            icon: 'copy',
+            label: t('CONVERSATION.CONTEXT_MENU.COPY_ATTACHMENT_LINK'),
+          }"
+          variant="icon"
+          @click.stop="copyAttachmentLink"
+        />
+        <MenuItem
+          :option="{
+            icon: 'arrow-download',
+            label: t('CONVERSATION_SIDEBAR.SHARED_FILES.DOWNLOAD'),
+          }"
+          variant="icon"
+          @click.stop="downloadFromContextMenu"
+        />
+      </div>
+    </ContextMenu>
   </section>
   <template v-else />
 </template>
